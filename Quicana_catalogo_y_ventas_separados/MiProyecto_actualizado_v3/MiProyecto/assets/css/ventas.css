@@ -1,0 +1,283 @@
+/* Venta de productos terminados — cuadrícula, visor estilo TikTok y panel de reserva.
+   Usa las variables y componentes de styles.css (acero + cordón de soldadura). */
+
+/* ---------- Etiquetas de stock (cliente y panel del dueño) ---------- */
+.stk {
+  display: inline-flex; align-items: center; gap: 6px; width: fit-content;
+  padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+  border: 1px solid transparent;
+}
+.stk::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.stk-ok  { color: #52e08c; background: rgba(37, 189, 98, .16); border-color: rgba(37, 189, 98, .45); }
+.stk-low { color: var(--weld); background: rgba(255, 184, 28, .16); border-color: rgba(255, 184, 28, .5); }
+.stk-out { color: #ff8a8a; background: rgba(255, 107, 107, .15); border-color: rgba(255, 107, 107, .5); }
+
+/* ---------- Sección ---------- */
+.sales-section {
+  position: relative; padding: 108px 0;
+  background-color: var(--steel-800);
+  background-image:
+    radial-gradient(circle at 85% 10%, rgba(255, 184, 28, 0.05), transparent 45%),
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 100% 100%, 40px 40px, 40px 40px;
+}
+.sales-head { margin-bottom: 26px; max-width: 700px; }
+.stock-strip { display: flex; flex-wrap: wrap; gap: 8px 10px; margin-top: 18px; }
+.stock-strip span {
+  padding: 6px 14px; border-radius: 999px; font-size: .86rem; color: var(--muted);
+  background: rgba(27, 33, 41, .9); border: 1px solid var(--steel-600);
+}
+.stock-strip b { color: var(--weld); font-weight: 700; }
+.stock-strip .strip-out b { color: var(--danger); }
+.sales-empty { padding: 40px 20px; text-align: center; color: var(--muted); border: 1px dashed var(--steel-600); border-radius: var(--r-md); }
+
+.sales-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.sale-card {
+  position: relative; overflow: hidden; padding: 0; cursor: pointer; text-align: left; aspect-ratio: 3 / 4.1;
+  font: inherit; color: inherit; background: var(--steel-700);
+  border: 1.5px solid rgba(255, 255, 255, 0.07); border-radius: var(--r-md);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .3);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease, opacity .65s cubic-bezier(.22,1,.36,1);
+}
+.sale-card.reveal { transition: border-color .25s ease, box-shadow .25s ease, opacity .65s cubic-bezier(.22,1,.36,1), transform .65s cubic-bezier(.22,1,.36,1); }
+.sale-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.22,1,.36,1), filter .3s; }
+.sale-card::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(9,11,14,.25) 0%, transparent 28%, rgba(9,11,14,.94) 100%); }
+.sale-card:hover, .sale-card:focus-visible { border-color: rgba(255, 184, 28, .6); box-shadow: 0 16px 36px rgba(0,0,0,.5); transform: translateY(-5px); }
+.sale-card.reveal.in-view:hover { transform: translateY(-5px); }
+.sale-card:hover img { transform: scale(1.05); }
+.sale-card.is-out img { filter: grayscale(.7) brightness(.7); }
+.sale-cat, .sale-photos {
+  position: absolute; top: 12px; z-index: 2; padding: 4px 11px; border-radius: 999px; font-size: .72rem; font-weight: 700; letter-spacing: .04em;
+}
+.sale-cat { left: 12px; background: var(--weld); color: var(--on-weld); text-transform: uppercase; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sale-photos { right: 12px; display: inline-flex; align-items: center; gap: 5px; background: rgba(9,11,14,.72); color: #fff; backdrop-filter: blur(4px); }
+.sale-photos svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sale-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: grid; gap: 5px; padding: 16px 16px 14px; justify-items: start; }
+.sale-name { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.05; font-size: 1.32rem; color: #fff; }
+.sale-price { font-weight: 700; font-size: .98rem; color: var(--weld-bright); }
+.sale-dots { display: flex; gap: 4px; margin-top: 4px; }
+.sale-dots i { width: 14px; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); }
+.sale-dots i.on { background: var(--weld); }
+
+/* ---------- Visor estilo TikTok ---------- */
+.tk { position: fixed; inset: 0; z-index: 380; background: #05060a; }
+.tk[hidden] { display: none; }
+.tk-feed { height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; scroll-behavior: smooth; }
+.tk-feed::-webkit-scrollbar { display: none; }
+.tk-item { height: 100%; display: flex; justify-content: center; scroll-snap-align: start; scroll-snap-stop: always; box-sizing: border-box; }
+.tk-card { position: relative; flex: 0 1 480px; min-width: 0; height: 100%; overflow: hidden; background: #000; }
+.tk-card::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 96px; z-index: 3; pointer-events: none;
+  background: linear-gradient(180deg, rgba(0,0,0,.6), transparent);
+}
+.tk-track { display: flex; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; outline: none; }
+.tk-track::-webkit-scrollbar { display: none; }
+.tk-slide { position: relative; flex: 0 0 100%; height: 100%; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; display: grid; place-items: center; }
+.tk-slide::before {
+  content: ''; position: absolute; inset: -30px; background: var(--bg, none) center / cover no-repeat;
+  filter: blur(26px) brightness(.5) saturate(1.2);
+}
+.tk-slide img, .tk-slide video { position: relative; width: 100%; height: 100%; object-fit: contain; user-select: none; -webkit-user-drag: none; }
+
+.tk-bars { position: absolute; top: 10px; left: 12px; right: 56px; z-index: 5; display: flex; gap: 4px; }
+.tk-bar { flex: 1; height: 18px; padding: 7px 0; background: none; border: 0; cursor: pointer; }
+.tk-bar i { display: block; height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); transition: background-color .2s; }
+.tk-bar.done i { background: rgba(255,255,255,.9); }
+.tk-bar.on i { background: var(--weld); box-shadow: 0 0 8px rgba(255,184,28,.7); }
+.tk-count { position: absolute; top: 34px; left: 14px; z-index: 5; padding: 3px 10px; border-radius: 999px; font-size: .76rem; font-weight: 700; color: #fff; background: rgba(0,0,0,.5); backdrop-filter: blur(4px); }
+
+.tk-close {
+  position: fixed; top: 12px; right: 12px; z-index: 30; width: 42px; height: 42px; display: grid; place-items: center; cursor: pointer;
+  background: rgba(27, 33, 41, .88); color: #fff; border: 1px solid rgba(255,255,255,.2); border-radius: 50%; font-size: 1.7rem; line-height: 1;
+  transition: background-color .2s, color .2s;
+}
+.tk-close:hover { background: var(--weld); color: var(--on-weld); }
+.tk-pager { position: fixed; right: 28px; top: 50%; z-index: 30; display: none; flex-direction: column; gap: 12px; transform: translateY(-50%); }
+.tk-pager button, .tk-arrow {
+  width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer; border-radius: 50%;
+  background: rgba(27, 33, 41, .88); color: #fff; border: 1px solid rgba(255,255,255,.2); transition: background-color .2s, color .2s;
+}
+.tk-pager button:hover, .tk-arrow:hover { background: var(--weld); color: var(--on-weld); }
+.tk-pager svg, .tk-arrow svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.tk-arrow { position: absolute; top: 42%; z-index: 6; display: none; width: 40px; height: 40px; }
+.tk-arrow.prev { left: 10px; } .tk-arrow.next { right: 10px; }
+.tk-hint {
+  position: absolute; left: 50%; top: 40%; z-index: 6; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  padding: 8px 16px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: #fff; background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+  animation: hintOut 4.2s ease forwards;
+}
+@keyframes hintOut { 0%, 70% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+
+.tk-overlay { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
+.tk-overlay > * { pointer-events: auto; }
+.tk-caption {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; padding: 90px 14px calc(16px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, transparent 0%, rgba(0,0,0,.8) 30%, rgba(0,0,0,.95) 100%); pointer-events: none;
+}
+.tk-caption > * { pointer-events: auto; }
+.tk-info { display: grid; gap: 6px; padding-right: 70px; margin-bottom: 12px; }
+.tk-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.tk-cat { padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; letter-spacing: .05em; text-transform: uppercase; background: var(--weld); color: var(--on-weld); }
+.tk-name { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1.02; font-size: 1.9rem; color: #fff; }
+.tk-price { font-size: 1.25rem; font-weight: 800; color: var(--weld-bright); }
+.tk-desc { font-size: .9rem; color: #dfe3ea; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tk-meta { font-size: .8rem; color: var(--muted); }
+.tk-meta b { color: #fff; }
+.tk-cta { width: 100%; padding: 14px; font-size: 1rem; }
+
+.tk-rail { position: absolute; right: 6px; bottom: 98px; z-index: 2; width: 66px; display: grid; gap: 14px; justify-items: center; }
+.tk-stock {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 54px; height: 54px; border-radius: 50%; line-height: 1;
+  background: rgba(0,0,0,.6); border: 2px solid currentColor; backdrop-filter: blur(4px);
+}
+.tk-stock::before { display: none; }
+.tk-stock b { font-family: var(--font-display); font-weight: 900; font-size: 1.5rem; line-height: .9; }
+.tk-stock span { font-size: .55rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1; }
+.tk-rbtn { display: grid; justify-items: center; gap: 3px; background: none; border: 0; color: #fff; cursor: pointer; font: 600 .7rem var(--font-body); text-shadow: 0 1px 6px rgba(0,0,0,.8); }
+.tk-rbtn i { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; background: rgba(27, 33, 41, .82); border: 1px solid rgba(255,255,255,.2); backdrop-filter: blur(4px); transition: transform .18s, background-color .18s; }
+.tk-rbtn:hover i { transform: scale(1.08); background: var(--weld); color: var(--on-weld); }
+.tk-rbtn.wa i { background: #1fa855; border-color: #1fa855; }
+.tk-rbtn.wa:hover i { background: #25bd62; color: #fff; }
+.tk-rbtn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tk-rbtn.wa svg { fill: currentColor; stroke: none; }
+
+@media (min-width: 720px) {
+  .tk-item { padding: 18px 0; }
+  .tk-card { flex-basis: min(460px, calc((100dvh - 36px) * .62)); border-radius: 20px; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.7); }
+  .tk-close { top: 22px; right: 28px; }
+  .tk-pager { display: flex; }
+  .tk-hint { display: none; }
+}
+@media (hover: hover) and (pointer: fine) { .tk-arrow { display: grid; } }
+
+/* ---------- Panel de reserva de producto terminado ---------- */
+.sale-backdrop { position: fixed; inset: 0; z-index: 410; background: rgba(0,0,0,.7); backdrop-filter: blur(3px); opacity: 0; transition: opacity .25s ease; }
+.sale-backdrop.open { opacity: 1; }
+.sale-backdrop[hidden], .sale-panel[hidden] { display: none; }
+.sale-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 420; width: min(460px, 100%); overflow-y: auto; padding: 24px 22px 30px;
+  background: linear-gradient(180deg, #202732 0%, #171c23 100%);
+  border-left: 1px solid rgba(255,255,255,.09); border-top: 4px solid var(--weld);
+  box-shadow: -22px 0 48px rgba(0,0,0,.55);
+  transform: translateX(100%); transition: transform .3s cubic-bezier(.22,1,.36,1);
+  scrollbar-width: thin; scrollbar-color: var(--steel-600) transparent;
+}
+.sale-panel.open { transform: none; }
+.sale-x { background: transparent; border: 0; color: var(--muted); font-size: 2rem; line-height: 1; cursor: pointer; }
+.sale-x:hover { color: var(--weld); }
+.sale-product { display: flex; gap: 14px; align-items: flex-start; margin: 14px 0 4px; padding: 12px; background: var(--steel-900); border: 1px solid var(--steel-600); border-radius: var(--r-md); }
+.sale-product img { width: 76px; height: 76px; flex: none; object-fit: cover; border-radius: var(--r-sm); background: var(--steel-800); }
+.sale-product > div { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.sale-product strong { color: #fff; font-size: 1rem; line-height: 1.25; }
+.sp-price { color: var(--weld-bright); font-weight: 700; }
+.sp-stock { font-size: .8rem; color: var(--muted); }
+.sp-stock b { color: #fff; }
+.qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.qty button { width: 42px; height: 42px; flex: none; font-size: 1.4rem; line-height: 1; cursor: pointer; color: #fff; background: var(--steel-700); border: 1px solid var(--steel-600); border-radius: var(--r-sm); transition: border-color .18s, color .18s; }
+.qty button:hover { border-color: var(--weld); color: var(--weld); }
+.qty .form-control { width: 76px; text-align: center; font-weight: 700; font-size: 1.1rem; -moz-appearance: textfield; }
+.qty .form-control::-webkit-outer-spin-button, .qty .form-control::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.qty-total { margin-left: auto; font-weight: 700; color: var(--weld-bright); font-size: .95rem; }
+.sale-error { margin: 0 0 12px; padding: 9px 12px; font-size: .88rem; color: var(--danger); background: rgba(255,107,107,.1); border: 1px solid rgba(255,107,107,.35); border-radius: var(--r-sm); }
+.sale-error[hidden] { display: none; }
+#saleConfirm { z-index: 440; }
+
+.sale-toast { position: fixed; left: 50%; bottom: 26px; z-index: 450; transform: translate(-50%, 20px); padding: 10px 20px; background: var(--steel-700); color: #fff; border: 1px solid var(--weld); border-radius: 999px; font-size: .9rem; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+.sale-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 1100px) { .sales-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 860px) { .sales-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  .sales-section { padding: 72px 0; }
+  .sales-grid { gap: 10px; }
+  .sale-cat { display: none; }
+  .sale-body { padding: 12px 11px 11px; gap: 4px; }
+  .sale-name { font-size: 1.05rem; }
+  .sale-price { font-size: .88rem; }
+  .sale-photos { top: 9px; right: 9px; }
+  .tk-name { font-size: 1.65rem; }
+  .sale-panel { width: 100%; border-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tk-feed { scroll-behavior: auto; }
+  .sale-panel, .sale-backdrop, .sale-card, .sale-card img { transition: none; }
+  .tk-hint { animation: none; opacity: 0; }
+}
+
+/* Etiqueta de stock legible sobre cualquier foto */
+.sale-body .stk, .tk-tags .stk { background-color: rgba(9, 11, 14, .82); backdrop-filter: blur(4px); }
+
+/* ============================================================
+   Entrega, pago y «Mi reserva» (cliente)
+   ============================================================ */
+.co-cost { margin-left: 6px; font-style: normal; font-size: .78rem; font-weight: 700; color: var(--weld); white-space: nowrap; }
+.fp-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.fp-chip {
+  padding: 8px 13px; font: 600 .84rem var(--font-body); text-transform: capitalize; cursor: pointer; color: var(--bone);
+  background: var(--steel-700); border: 1.5px solid var(--steel-600); border-radius: 999px; transition: border-color .18s, background-color .18s, color .18s;
+}
+.fp-chip:hover { border-color: var(--weld); }
+.fp-chip.on { background: var(--weld); border-color: var(--weld); color: var(--on-weld); }
+.fp-picked { display: block; margin-top: 8px; font-size: .88rem; font-weight: 600; color: var(--weld-bright); }
+.fp-picked::first-letter { text-transform: uppercase; }
+.fp-date { color-scheme: dark; }
+
+.pay-card { margin: -2px 0 16px; padding: 14px; background: var(--steel-900); border: 1px solid var(--weld); border-radius: var(--r-md); display: grid; gap: 8px; }
+.pay-title { font-family: var(--font-display); font-weight: 800; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .03em; color: var(--weld); }
+.pay-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: .9rem; }
+.pay-row span { color: var(--muted); min-width: 118px; }
+.pay-row b { color: #fff; letter-spacing: .02em; word-break: break-all; }
+.pay-copy { margin-left: auto; padding: 4px 12px; font: 700 .76rem var(--font-body); cursor: pointer; color: var(--on-weld); background: var(--weld); border: 0; border-radius: 999px; }
+.pay-copy:hover { background: var(--weld-bright); }
+.pay-pending, .pay-note { font-size: .84rem; color: var(--muted); }
+.pay-pending { color: var(--bone); padding: 8px 10px; background: rgba(255,184,28,.08); border-left: 3px solid var(--weld); border-radius: 4px; }
+.pay-amount { font-weight: 800; color: var(--weld-bright); }
+.pay-preview { max-width: 160px; max-height: 160px; object-fit: cover; border-radius: var(--r-sm); border: 1px solid var(--steel-600); }
+.pay-preview[hidden] { display: none; }
+
+.sale-sum { margin: 4px 0 14px; padding: 12px 14px; display: grid; gap: 6px; background: var(--steel-900); border: 1px solid var(--steel-600); border-radius: var(--r-md); }
+.sum-row { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; color: var(--bone); }
+.sum-row b { color: #fff; text-align: right; }
+.sum-row.total { margin-top: 4px; padding-top: 8px; border-top: 1px dashed var(--steel-600); font-size: 1rem; }
+.sum-row.total b { color: var(--weld-bright); font-size: 1.1rem; }
+
+.confirm-summary { display: grid; gap: 6px; margin: 4px 0 14px; padding: 12px 14px; text-align: left; background: rgba(0,0,0,.25); border: 1px solid var(--steel-600); border-radius: var(--r-md); }
+.confirm-summary div { display: flex; justify-content: space-between; gap: 14px; font-size: .88rem; }
+.confirm-summary span { color: var(--muted); }
+.confirm-summary b { color: #fff; text-align: right; }
+
+.nav-mine { font-weight: 600; }
+
+.mine-intro { margin: 10px 0 16px; color: var(--muted); font-size: .92rem; }
+.mine-list { display: grid; gap: 8px; margin-top: 10px; }
+.mine-item { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 10px; align-items: center; text-align: left; padding: 11px 13px; cursor: pointer; font: inherit; color: var(--bone); background: var(--steel-900); border: 1px solid var(--steel-600); border-radius: var(--r-md); transition: border-color .18s; }
+.mine-item:hover { border-color: var(--weld); }
+.mine-item b { color: var(--weld); }
+.mine-item span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .88rem; }
+.mine-item small { grid-column: 1 / -1; color: var(--muted); font-size: .78rem; }
+.st-pill { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 800; font-style: normal; letter-spacing: .04em; text-transform: uppercase; }
+.st-warn { color: var(--weld); background: rgba(255,184,28,.14); }
+.st-info { color: #6bb8ff; background: rgba(74,163,255,.14); }
+.st-ok { color: #52e08c; background: rgba(37,189,98,.14); }
+.st-bad { color: #ff8a8a; background: rgba(255,107,107,.14); }
+.mine-back { margin: 12px 0 10px; padding: 0; background: none; border: 0; color: var(--muted); font: 600 .86rem var(--font-body); cursor: pointer; }
+.mine-back:hover { color: var(--weld); }
+.mine-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.mine-ok { margin: 0 0 12px; padding: 9px 12px; font-size: .88rem; color: #52e08c; background: rgba(37,189,98,.1); border: 1px solid rgba(37,189,98,.35); border-radius: var(--r-sm); }
+.mine-dl { display: grid; gap: 1px; margin: 0 0 16px; background: var(--steel-600); border: 1px solid var(--steel-600); border-radius: var(--r-md); overflow: hidden; }
+.mine-dl > div { display: grid; grid-template-columns: 120px 1fr; gap: 10px; padding: 9px 12px; background: var(--steel-900); }
+.mine-dl dt { color: var(--muted); font-size: .82rem; }
+.mine-dl dd { margin: 0; color: #fff; font-size: .9rem; text-transform: none; }
+.mine-actions { display: grid; gap: 10px; }
+.mine-actions[hidden] { display: none; }
+.mine-cancel { border-color: var(--danger); color: var(--danger); }
+.mine-cancel:hover { background: rgba(255,107,107,.12); }
+.mine-note { font-size: .86rem; color: var(--muted); }
+.mine-sub { margin-top: 6px; padding: 14px; background: rgba(0,0,0,.18); border: 1px solid var(--steel-600); border-radius: var(--r-md); }
+.mine-btnrow { display: grid; gap: 10px; margin-top: 12px; }
+.mine-hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.mine-hist li { display: grid; gap: 2px; padding-left: 12px; border-left: 3px solid var(--weld); font-size: .86rem; color: var(--bone); }
+.mine-hist small { color: var(--muted); }
+.mine-hist span { color: var(--muted); }
